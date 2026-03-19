@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إلى حبيبتي خديجة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@1,700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@300;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #d63031;
+            --accent-color: #fd79a8;
+            --bg-color: #fff9f9;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            background-color: var(--bg-color);
+            overflow: hidden; font-family: 'Cairo', sans-serif;
+        }
+
+        /* تأثير الخلفية المتلألئة */
+        #canvas-bg {
+            position: fixed; top: 0; left: 0; z-index: 1;
+        }
+
+        .main-wrapper {
+            position: relative; z-index: 10;
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+        }
+
+        /* تصميم المغلف (Envelope) */
+        .envelope-wrapper {
+            position: relative; cursor: pointer; transition: 0.5s;
+        }
+
+        .envelope {
+            position: relative; width: 300px; height: 200px;
+            background: #ff7675; box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .envelope:before {
+            content: ""; position: absolute; top: 0; left: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #ff8b8a;
+            transform-origin: top; transition: all 0.5s 0.3s;
+        }
+
+        .envelope.open:before { transform: rotateX(180deg); z-index: 0; }
+
+        .letter-preview {
+            position: absolute; top: 10px; left: 10%; width: 80%; height: 100%;
+            background: white; transition: 0.5s; z-index: 1; padding: 10px; text-align: center;
+        }
+
+        .envelope.open .letter-preview { transform: translateY(-100px); }
+
+        /* حاوية الكلام الجديد (مختلف كلياً عن القديم) */
+        #content-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 249, 249, 0.96);
+            display: none; flex-direction: column; justify-content: center;
+            align-items: center; z-index: 100;
+        }
+
+        .story-text {
+            max-width: 80%; opacity: 0; transform: translateY(30px);
+            transition: 1s all ease; text-align: center;
+        }
+
+        .story-text.active { opacity: 1; transform: translateY(0); }
+
+        h1 { font-family: 'Aref Ruqaa', serif; font-size: 2.8rem; color: var(--primary-color); }
+        p { font-size: 1.5rem; color: #555; line-height: 1.8; }
+
+        .next-arrow {
+            margin-top: 40px; font-size: 2rem; color: var(--accent-color);
+            cursor: pointer; animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        /* تأثير القلوب الجديد - يتفاعل مع الحركة */
+        .floating-heart {
+            position: absolute; color: rgba(214, 48, 49, 0.2);
+            pointer-events: none; animation: fly 10s linear infinite;
+        }
+
+        @keyframes fly {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="https://files.catbox.moe/y5jsrw.m4a" type="audio/x-m4a">
+    </audio>
+
+    <div class="main-wrapper" id="intro">
+        <div class="envelope-wrapper" onclick="openEnvelope()">
+            <div class="envelope" id="env">
+                <div class="letter-preview">
+                    <p style="font-size: 1rem; margin: 0;">إلى: خديجة ❤️</p>
+                    <p style="font-size: 0.8rem; color: #ff7675;">اضغطي لفتح الرسالة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="content-overlay">
+        <div class="story-text" id="step1">
+            <h3 style="color: var(--accent-color);">From your love..</h3>
+            <h1>قبل ما نبدأ..</h1>
+            <p>اتمنى دائماً يكون ببالج أحبج وكل كلامي ميوفي حقج</p>
+            <div class="next-arrow" onclick="showNext(2)">👇</div>
+        </div>
+
+        <div class="story-text" id="step2" style="display:none;">
+            <h1>إلى خديجة حبيبة عمري</h1>
+            <p>يا احلا واحن انسانه اشوفها بكل حياتي الصدفه الي نورت عمري.. كل عام وانتي بخير يا روحي</p>
+            <div class="next-arrow" onclick="showNext(3)">👇</div>
+        </div>
+
+        <div class="story-text" id="step3" style="display:none;">
+            <p>الناس كلها تفرح بالعيد بس اني افرح من اشوفج بخير، اريد دائماً يكون ببالج ابداً ماتغير شعوري تجاهج ولا الطريقة الي تخليني اشعر بيها</p>
+            <div class="next-arrow" onclick="showNext(4)">👇</div>
+        </div>
+
+        <div class="story-text" id="step4" style="display:none;">
+            <p>اتمنالج الخير والسعادة وطولة العمر يا أحن وأحلى إنسان أشوفه بحياتي.. جداً ممتن لوجودج.. لان خديجة!!!! حياتي محلوة بدونج</p>
+            <h2 style="color: var(--primary-color); font-family: 'Aref Ruqaa'; font-size: 3rem;">أحبج جداً ❤️</h2>
+            <div style="font-family: 'Amiri', serif; font-size: 1.5rem; color: #d63031;">حبيبج المخلص للابد يوسف.</div>
+        </div>
+    </div>
+
+    <script>
+        function openEnvelope() {
+            const env = document.getElementById('env');
+            const music = document.getElementById('bgMusic');
+            
+            env.classList.add('open');
+            music.play();
+
+            setTimeout(() => {
+                document.getElementById('intro').style.display = 'none';
+                document.getElementById('content-overlay').style.display = 'flex';
+                setTimeout(() => {
+                    document.getElementById('step1').classList.add('active');
+                }, 100);
+            }, 1200);
+        }
+
+        function showNext(num) {
+            // إخفاء الحالي
+            const current = document.querySelector('.story-text.active');
+            current.style.opacity = '0';
+            
+            setTimeout(() => {
+                current.style.display = 'none';
+                current.classList.remove('active');
+                
+                // إظهار الجديد
+                const next = document.getElementById('step' + num);
+                next.style.display = 'block';
+                setTimeout(() => {
+                    next.classList.add('active');
+                }, 50);
+            }, 800);
+        }
+
+        // إنشاء قلوب متطايرة بشكل عشوائي في الخلفية
+        function createHearts() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            heart.style.fontSize = (Math.random() * 30 + 10) + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 10000);
+        }
+        setInterval(createHearts, 400);
+    </script>
+</body>
+</html>
